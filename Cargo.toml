@@ -11,5 +11,5 @@ license = "GPL-3.0-or-later"
 rust-version = "1.87"
 
 [workspace.dependencies]
-xtop-extension-api = { git = "https://github.com/xtop-cli/api" }
-xtop-plugin-samurai = { git = "https://github.com/xtop-cli/plugins" }
+xtop-extension-api = "0.1.1"
+xtop-plugin-samurai = { git = "https://github.com/xtop-cli/plugins", branch = "dev" }

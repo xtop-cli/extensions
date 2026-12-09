@@ -8,9 +8,9 @@ use xtop_extension_api::{Extension, ExtensionContext, ExtensionError, ExtensionH
 use xtop_plugin_samurai::actions;
 use xtop_plugin_samurai::PLUGIN_ID;
 
-use super::{
-    action_for_tool, handle_initialize, handle_line, handle_tools_call, tool_name, McpExtension,
-};
+use super::server::{handle_initialize, handle_line, handle_tools_call};
+use super::tools::{action_for_tool, tool_name};
+use super::McpExtension;
 
 // ---------------------------------------------------------------------------
 // Mock host
