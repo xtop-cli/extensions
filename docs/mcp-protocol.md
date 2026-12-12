@@ -2,14 +2,18 @@
 
 `xtop-extension-mcp` implements a minimal **Model Context Protocol** server
 over **JSON-RPC 2.0**, line-delimited on stdin/stdout — one JSON object per
-line, one response per request, no HTTP. The kernel launches it as
-`xtop mcp` (`McpExtension::new().run_server("mcp", ctx)`).
+line, one response per request, no HTTP. The server is standalone and
+legacy: the standard kernel has no `xtop mcp` command and does not host
+server-style extensions. A host can still drive it through
+`McpExtension::new().run_server("mcp", ctx)`. For the standard kernel, runtime
+extension addons are `process_json_v1` processes installed with
+`xtop extension install`.
 
 ## Transport framing
 
 - Every input line is trimmed; empty lines are skipped.
-- Malformed JSON terminates the server with a recoverable error (the kernel
-  reports it) — no JSON-RPC response is emitted, mirroring the stdio loop.
+- Malformed JSON terminates the server with a recoverable error (the embedding
+  host reports it) — no JSON-RPC response is emitted, mirroring the stdio loop.
 - Every well-formed request produces exactly one response object with
   `"jsonrpc": "2.0"` and the request's `id` echoed.
 
@@ -62,7 +66,7 @@ For every tool call the server:
 2. translates the typed MCP `arguments` object into the plugin's string
    params syntax (missing required arguments → `-32602` with the argument
    name in the message),
-3. calls `ctx.tick()` (refreshes the kernel state and ticks hosted
+3. calls `ctx.tick()` (refreshes the host state and ticks hosted
    plugins),
 4. calls `ctx.execute_plugin(PLUGIN_ID, <action>, <params>)` — always
    against the samurai plugin id imported from the plugin crate,

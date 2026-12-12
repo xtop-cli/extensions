@@ -4,18 +4,9 @@ MCP (Model Context Protocol) server extension for
 [xtop](https://github.com/xtop-cli/xtop). Exposes xtop's samurai plugin
 (system monitoring, process queries and control, heuristic alerts) as MCP
 tools over a JSON-RPC 2.0 stdio server. Any MCP-compatible AI — Claude
-Desktop, Cline, etc. — can connect:
-
-```json
-{
-  "mcpServers": {
-    "xtop": {
-      "command": "xtop",
-      "args": ["mcp"]
-    }
-  }
-}
-```
+Desktop, Cline, etc. — can connect once a host wraps this crate in a stdio
+process. The kernel no longer provides `xtop mcp`; see "Hosting status"
+below.
 
 ## Protocol overview
 
@@ -62,11 +53,16 @@ A rename of the plugin id or of an action now breaks this build instead of
 breaking MCP clients at runtime. Architecture and rationale:
 [docs/architecture.md](../../docs/architecture.md).
 
-## How the kernel launches it
+## Hosting status
 
-`xtop mcp` (kernel, `mcp-extension` feature) constructs
-`McpExtension::new()` and calls `run_server("mcp", ctx)` with a host context
-that resolves `execute_plugin` against the kernel's hosted plugins.
+The kernel no longer has an `mcp-extension` feature or an `xtop mcp`
+command, and it does not host server-style extensions. Machine-readable
+runtime extensions are separate `process_json_v1` addons installed with
+`xtop extension install <path|git-url>` and executed through
+`xtop addon run <id> <action> [params]`. This crate remains a legacy
+standalone server: a host can construct `McpExtension::new()` and call
+`run_server("mcp", ctx)` with a context that resolves `execute_plugin`
+against hosted plugins, but the standard kernel does not provide that host.
 
 ## Development
 

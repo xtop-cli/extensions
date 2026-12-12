@@ -1,9 +1,15 @@
 # xtop-extension-mcp architecture
 
+> Status: **legacy standalone**. The standard kernel does not host
+> server-style extensions. Runtime extension addons are `process_json_v1`
+> processes installed with `xtop extension install`; they run actions through
+> `xtop addon run`. This document describes the standalone MCP server.
+
 `xtop-extension-mcp` is a **server-style extension** built on the
-`xtop-extension-api` contract crate. It never talks to the kernel directly:
-the kernel hosts it behind its `mcp-extension` feature and launches it from
-the `xtop mcp` command.
+`xtop-extension-api` contract crate. It never talks to the kernel directly.
+The kernel has no `mcp-extension` feature or `xtop mcp` command; the crate
+and its server loop remain standalone, and server-style hosting is not
+provided by the standard kernel.
 
 ## Extension trait usage
 
@@ -13,8 +19,8 @@ the `xtop mcp` command.
     `mcp`.
   - `run_server(server_id, ctx)` rejects every server id other than `"mcp"`
     with `ExtensionError::Unknown` and otherwise runs the stdio server loop.
-- While running, the extension drives the kernel exclusively through the two
-  methods of [`ExtensionContext`]:
+- While running, the extension drives the embedding host exclusively through
+  the two methods of [`ExtensionContext`]:
   - `tick()` — advance the monitoring tick (also ticks hosted plugins); the
     server calls it before every `tools/call` execution.
   - `execute_plugin(plugin_id, action, params)` — run a plugin action; all
@@ -54,7 +60,7 @@ coupling compile-time consistent:
   an AI client later.
 
 Trade-off: the extension build pulls in the plugin crate (and with it
-ratatui and `xtop-plugin-api`). That is acceptable for a kernel-hosted
+ratatui and `xtop-plugin-api`). That is acceptable for a standalone
 server extension; in exchange both repos stay in lockstep.
 
 ## Relationship to samurai docs

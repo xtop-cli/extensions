@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-11
+
+- `xtop-extension-mcp` is standalone legacy: the standard kernel no longer
+  provides `xtop mcp` or the `mcp-extension` feature. Runtime extensions are
+  `process_json_v1` addons installed with `xtop extension install`;
+  `xtop-extension-api 0.1.1` remains the author contract.
+
 ## 2026-12-09
 
 - `xtop-extension-mcp`: split the crate into `tools` (tool table generated
